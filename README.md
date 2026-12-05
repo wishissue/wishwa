@@ -3,14 +3,14 @@
 **A free, flexible, browser-based design editor.**  
 Plain HTML, CSS and JavaScript. No account, no backend, no build step. Templates, text effects, image tools and layers, then export.
 
-![Platform](https://img.shields.io/badge/platform-Web-e11d2e)
-![Stack](https://img.shields.io/badge/stack-HTML%20%7C%20CSS%20%7C%20JavaScript-ff6b74)
+![Platform](https://img.shields.io/badge/platform-Web-1a73e8)
+![Stack](https://img.shields.io/badge/stack-HTML%20%7C%20CSS%20%7C%20JavaScript-4c8df6)
 ![Dependencies](https://img.shields.io/badge/build%20step-none-8b8b90)
 ![License](https://img.shields.io/badge/license-MIT-blue)
 
 **Live demo:** https://wishissue.github.io/wishwa/
 
-![Wishwa main interface with the template gallery](screenshots/main-ui.webp)
+![Wishwa main interface ](screenshots/main-ui.webp)
 
 ---
 
@@ -30,11 +30,13 @@ I wanted a Canva-style tool that is free, quick to open and easy to bend to my o
 
 | Feature | Details |
 | --- | --- |
-| **Templates** | 14 built-in starters (thumbnails, banners, social posts, posters, promos, two showcase guides) plus your own saved templates |
+| **Templates** | Three built-in guides (text effects, shapes and masks, light and dark) plus your own saved templates |
 | **Shapes** | Rectangle, rounded, circle, glass, line, triangle, star, hexagon, arrow |
+| **Light & dark** | Sun, glow, spotlight, sun rays, shadow and night layers with brightness, softness, reach and angle |
 | **Text** | 12 Google Fonts plus Georgia and Courier New, weight, spacing, line height, alignment, italic, curved text |
 | **Fills** | Solid colors, multi-stop gradients, stroke and border |
-| **Canvas sizes** | YouTube, Full HD, Square, Story, Facebook, Banner |
+| **Canvas sizes** | YouTube, Full HD, Square, Story, Facebook, Banner, any typed ratio or size, or match an image |
+| **Backgrounds** | Solid, gradient or transparent (PNG and WebP keep transparency) |
 
 ### Images
 
@@ -62,11 +64,12 @@ Stackable text and shape effects: neon, glow, inner glow, soft, hard and long sh
 - **Command palette** (`Ctrl/Cmd+K`) with live effect previews and quick commands like `rotate 15` or `opacity 60`.
 - **Undo and redo**, right-click menu, a floating toolbar for the selected layer.
 - **Brand kit:** saved colors, gradients, favorite fonts and logos.
-- **Asset search:** icons, logos, emoji, photos, textures, art and avatars, each with a credit and link to its source.
+- **Asset search:** Wikipedia images, icons, logos, emoji, photos, textures, art and avatars, each with a credit and link to its source.
 
 ![Asset search showing photos and icons with license credits](screenshots/asset-search.webp)
 
-- **Three color themes:** Black, Charcoal and Deep crimson.
+- **Two themes:** Material 3 blue (default) and Classic black + red.
+- **Storage manager:** see what uses space, delete it, back up and restore.
 
 ### Export
 
@@ -81,6 +84,7 @@ design-editor/
 ├── index.html      Master file: head/meta, loads css.css, pulls in html.html, then starts java.js
 ├── html.html       The editor's markup (toolbar, panels, canvas containers)
 ├── css.css         All styles
+├── icons.js        Material Symbols used by the interface
 ├── java.js         All editor logic (canvas, effects, layers, export, storage)
 ├── screenshots/    Images used in this README
 ├── LICENSE
@@ -88,7 +92,7 @@ design-editor/
 └── .nojekyll       Tells GitHub Pages to serve files as-is
 ```
 
-Keep all four of `index.html`, `html.html`, `css.css` and `java.js` in the same folder.
+Keep `index.html`, `html.html`, `css.css`, `icons.js` and `java.js` in the same folder.
 
 ---
 
@@ -143,15 +147,12 @@ No Actions, build step or custom domain needed.
 
 ## What's stored, and what isn't
 
-Everything is kept in your browser's `localStorage`, on your device only:
+Everything stays on your device:
 
-- Autosave of your last session
-- Saved templates
-- Brand kit (colors, gradients, fonts, logos)
-- Saved effect looks
-- Theme and recent commands
+- **IndexedDB:** autosave, saved templates, uploaded fonts
+- **localStorage:** brand kit, saved effect looks, theme and recent commands
 
-There is no server and no account. **Clearing site data deletes all of it**, so export a project as JSON to keep a backup. Very large projects can exceed browser storage; Wishwa warns you when autosave pauses.
+There is no server and no account. **Clearing site data deletes all of it**, so use **Storage → Back up** (restore it with **Import**) or export a project as JSON. Do not clear site data to free space: open **Storage** and delete items there.
 
 ---
 
@@ -161,11 +162,11 @@ Wishwa's own code is MIT licensed. It loads the following from the web:
 
 | Resource | Used for | License |
 | --- | --- | --- |
-| [Lucide](https://lucide.dev) | Interface icons | ISC |
+| [Material Symbols](https://fonts.google.com/icons) | Interface icons | Apache-2.0 |
 | [Google Fonts](https://fonts.google.com) | Inter, Bebas Neue, Anton, Pacifico, Montserrat, Oswald, Bangers, Permanent Marker, Orbitron, Playfair Display, Lobster, Righteous | SIL Open Font License |
 | [Iconify](https://iconify.design) | Icon, logo and emoji search | Depends on the icon set |
 | [Openverse](https://openverse.org) | Photo and art search | CC0, public domain, CC BY, CC BY-SA |
-| [Wikimedia Commons](https://commons.wikimedia.org) | Photo fallback | Varies per file |
+| [Wikipedia](https://wikipedia.org) and [Wikimedia Commons](https://commons.wikimedia.org) | Images, icons, logos, photo fallback | Varies per file |
 | [DiceBear](https://www.dicebear.com) | Avatars | Varies per style, check each style's page |
 | [wsrv.nl](https://wsrv.nl) | Image proxy fallback | Third-party service |
 
