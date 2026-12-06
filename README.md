@@ -1,7 +1,7 @@
 # Wishwa
 
 **A free, flexible, browser-based design editor.**  
-Plain HTML, CSS and JavaScript. No account, no backend, no build step. Templates, text effects, image tools and layers, then export.
+Plain HTML, CSS and JavaScript. No account, no backend, no build step. Templates, effects, frosted glass, real 3D solids, image tools and layers, then export.
 
 ![Platform](https://img.shields.io/badge/platform-Web-1a73e8)
 ![Stack](https://img.shields.io/badge/stack-HTML%20%7C%20CSS%20%7C%20JavaScript-4c8df6)
@@ -10,7 +10,7 @@ Plain HTML, CSS and JavaScript. No account, no backend, no build step. Templates
 
 **Live demo:** https://wishissue.github.io/wishwa/
 
-![Wishwa main interface ](screenshots/main-ui.webp)
+![Wishwa main interface: blue poster with a frosted glass card, a textured 3D sphere and a glass star](screenshots/main-ui.webp)
 
 ---
 
@@ -31,8 +31,8 @@ I wanted a Canva-style tool that is free, quick to open and easy to bend to my o
 | Feature | Details |
 | --- | --- |
 | **Templates** | Three built-in guides (text effects, shapes and masks, light and dark) plus your own saved templates |
-| **Shapes** | 29 vector shapes (rectangle, pill, circle, diamond, pentagon, octagon, stars, burst, heart, crescent, drop, speech bubble, arrows, cross and more). Any shape can be switched to real frosted glass |
-| **3D solids** | Cube, sphere, cylinder, cone, pyramid, torus, prism and gem, drawn with WebGL. Wrap any image around them as a texture and turn them with the round handle or sliders |
+| **Shapes** | 29 vector shapes (rectangle, pill, circle, diamond, pentagon, octagon, stars, burst, heart, crescent, drop, speech bubble, arrows, cross and more). Any shape can be switched to real frosted glass with its own blur, tint and tint colour |
+| **3D solids** | Cube, sphere, cylinder, cone, pyramid, torus, prism and gem, drawn with WebGL. See [3D solids](#3d-solids) below |
 | **Light & dark** | Sun, glow, spotlight, sun rays, shadow and night layers. No permanent handle: click inside a light to select it |
 | **Text** | 12 Google Fonts plus Georgia and Courier New, weight, spacing, line height, alignment, italic, curved text |
 | **Fills** | Solid colors, multi-stop gradients, stroke and border |
@@ -49,13 +49,24 @@ I wanted a Canva-style tool that is free, quick to open and easy to bend to my o
 
 ### Effects studio
 
-![Effects studio with looks, glow and shadow stacks](screenshots/effects-tab.webp)
+![Effects studio with built-in looks and an active neon, reflection and bloom stack](screenshots/effects-tab.webp)
 
-20 effects that work on **text, shapes, images and 3D solids alike**, and that look the same in the editor and in the export, because both use one shared renderer (`fx.js`). Glow, neon, bloom, inner glow, gloss sweep, soft / hard / long shadow, 3D extrude, echo, reflection, bevel, outline, RGB split, glitch slices, scanlines, film grain, pixelate, wave and colorize.
+20 distinct effects that work on **text, shapes, images and 3D solids alike**, and that look the same in the editor and in the export, because both use one shared renderer (`fx.js`). Glow, neon, bloom, inner glow, gloss sweep, soft / hard / long shadow, 3D extrude, echo, reflection, bevel, outline, RGB split, glitch slices, scanlines, film grain, pixelate, wave and colorize.
 
 - Hover to preview, then apply or revert.
 - Built-in looks, plus save your own.
 - Copy and paste effect stacks, randomize, and adjust overall strength.
+
+### 3D solids
+
+![Textured 3D cube selected, with rotation, proportion and texture controls](screenshots/solids-3d.webp)
+
+- **Eight solids** from the Elements tab: cube, sphere, cylinder, cone, pyramid, torus, prism and gem.
+- **Rotate live.** Drag the round handle beside a selected solid, or use the Pitch, Yaw and Roll sliders. The solid redraws on every move.
+- **Proportions.** Width, Height and Depth sliders stretch a solid without ever cropping it. Shading and Gloss control the lighting.
+- **Textures.** Wrap any image around a solid, or pick one from your uploads. Without a texture it uses its Fill colour.
+- **Effects and glass work on them too**, and the export matches the editor.
+- **Easy on the GPU.** 3D is drawn only when something changes, capped at 1280 px internally, and the WebGL context is released after a few idle seconds or when the tab is hidden. Finished solids stay cached as plain images.
 
 ### Workflow
 
@@ -89,7 +100,7 @@ design-editor/
 ├── java.js         Editor logic (canvas, layers, panels, storage)
 ├── fx.js           Shared render engine: effects, frosted glass, export
 ├── solid3d.js      3D solids (WebGL)
-├── screenshots/    Images used in this README
+├── screenshots/    Images used in this README (main-ui, effects-tab, solids-3d, asset-search)
 ├── LICENSE
 ├── .gitignore
 └── .nojekyll       Tells GitHub Pages to serve files as-is
