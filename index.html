@@ -15,10 +15,16 @@
     return r.text();
   }).then(function(markup){
     document.body.insertAdjacentHTML('afterbegin',markup);
-    var s=document.createElement('script');
-    s.src='java.js';
-    s.onerror=function(){fail('java.js failed to load.')};
-    document.body.appendChild(s);
+    /* load the parts in order: editor logic, then the render engine, then the 3D solids */
+    var files=['java.js','fx.js','solid3d.js'];
+    (function next(i){
+      if(i>=files.length){ if(window.all) window.all(); return; }
+      var s=document.createElement('script');
+      s.src=files[i];
+      s.onload=function(){next(i+1)};
+      s.onerror=function(){ if(files[i]==='solid3d.js') next(i+1); else fail(files[i]+' failed to load.') };
+      document.body.appendChild(s);
+    })(0);
   }).catch(function(){
     fail('The page loads its parts (html.html, css.css, java.js) with fetch, which browsers block on file:// URLs. Run a tiny local server from this folder:');
   });

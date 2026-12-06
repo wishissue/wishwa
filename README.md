@@ -20,7 +20,7 @@ I wanted a Canva-style tool that is free, quick to open and easy to bend to my o
 
 - **Free and account-free.** Open the page and start designing.
 - **Runs in your browser.** Your project lives on your device, and exports are rendered locally.
-- **Three small source files.** Markup, styles and logic are split into `html.html`, `css.css` and `java.js`, tied together by `index.html`. Fork it, read it, change it.
+- **Small source files.** Markup, styles and logic are split into `html.html`, `css.css`, `java.js` (editor), `fx.js` (render engine) and `solid3d.js` (3D), tied together by `index.html`. Fork it, read it, change it.
 
 ---
 
@@ -31,8 +31,9 @@ I wanted a Canva-style tool that is free, quick to open and easy to bend to my o
 | Feature | Details |
 | --- | --- |
 | **Templates** | Three built-in guides (text effects, shapes and masks, light and dark) plus your own saved templates |
-| **Shapes** | Rectangle, rounded, circle, glass, line, triangle, star, hexagon, arrow |
-| **Light & dark** | Sun, glow, spotlight, sun rays, shadow and night layers with brightness, softness, reach and angle |
+| **Shapes** | 29 vector shapes (rectangle, pill, circle, diamond, pentagon, octagon, stars, burst, heart, crescent, drop, speech bubble, arrows, cross and more). Any shape can be switched to real frosted glass |
+| **3D solids** | Cube, sphere, cylinder, cone, pyramid, torus, prism and gem, drawn with WebGL. Wrap any image around them as a texture and turn them with the round handle or sliders |
+| **Light & dark** | Sun, glow, spotlight, sun rays, shadow and night layers. No permanent handle: click inside a light to select it |
 | **Text** | 12 Google Fonts plus Georgia and Courier New, weight, spacing, line height, alignment, italic, curved text |
 | **Fills** | Solid colors, multi-stop gradients, stroke and border |
 | **Canvas sizes** | YouTube, Full HD, Square, Story, Facebook, Banner, any typed ratio or size, or match an image |
@@ -50,7 +51,7 @@ I wanted a Canva-style tool that is free, quick to open and easy to bend to my o
 
 ![Effects studio with looks, glow and shadow stacks](screenshots/effects-tab.webp)
 
-Stackable text and shape effects: neon, glow, inner glow, soft, hard and long shadows, 3D, outline, sticker, glass, metallic, grain, scanlines, RGB split, chromatic, distortion, emboss, hollow, echo, lift, text box and splice.
+20 effects that work on **text, shapes, images and 3D solids alike**, and that look the same in the editor and in the export, because both use one shared renderer (`fx.js`). Glow, neon, bloom, inner glow, gloss sweep, soft / hard / long shadow, 3D extrude, echo, reflection, bevel, outline, RGB split, glitch slices, scanlines, film grain, pixelate, wave and colorize.
 
 - Hover to preview, then apply or revert.
 - Built-in looks, plus save your own.
@@ -85,14 +86,16 @@ design-editor/
 ├── html.html       The editor's markup (toolbar, panels, canvas containers)
 ├── css.css         All styles
 ├── icons.js        Material Symbols used by the interface
-├── java.js         All editor logic (canvas, effects, layers, export, storage)
+├── java.js         Editor logic (canvas, layers, panels, storage)
+├── fx.js           Shared render engine: effects, frosted glass, export
+├── solid3d.js      3D solids (WebGL)
 ├── screenshots/    Images used in this README
 ├── LICENSE
 ├── .gitignore
 └── .nojekyll       Tells GitHub Pages to serve files as-is
 ```
 
-Keep `index.html`, `html.html`, `css.css`, `icons.js` and `java.js` in the same folder.
+Keep `index.html`, `html.html`, `css.css`, `icons.js`, `java.js`, `fx.js` and `solid3d.js` in the same folder.
 
 ---
 
