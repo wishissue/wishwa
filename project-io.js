@@ -9,6 +9,8 @@ const safe=(v,k,d=0)=>{if(d>8)throw new Error('File is nested too deeply');
   if(/[<>"`]/.test(v)||(k=='font'&&v.includes("'")))throw new Error('Unsafe value in "'+k+'"')}
  else if(v&&typeof v=='object')for(const i in v)safe(v[i],Array.isArray(v)?k:i,d+1)};
 window.safeData=v=>{try{safe(v,'');return true}catch(e){return false}};
+window.overlayKeys=ui=>{const h=e=>{if(!ui.isConnected)return removeEventListener('keydown',h,true);e.stopImmediatePropagation();const k=e.key.toLowerCase(),mod=e.ctrlKey||e.metaKey;
+ if(mod&&(k=='z'||k=='y')){e.preventDefault();ui.querySelector(`[data-a=${k=='y'||e.shiftKey?'redo':'undo'}]`)?.click()}else if(k=='escape')ui.querySelector('[data-a=cancel]')?.click()};addEventListener('keydown',h,true)};
 window.cleanProject=j=>{
  if(!j||!Array.isArray(j.o)||!j.bg||typeof j.bg!='object')throw new Error('Not a Wishwa project');
  safe(j,'');const ids=new Set();let next=Math.max(0,...j.o.map(o=>+(o&&o.id)||0))+1;

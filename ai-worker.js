@@ -1,6 +1,5 @@
 /* Background removal, off the main thread. Images never leave the device. */
-importScripts('vendor/ort/ort.wasm.min.js');
-ort.env.wasm.wasmPaths=new URL('vendor/ort/',self.location).href;
+let missing=0;try{importScripts('vendor/ort/ort.wasm.min.js');ort.env.wasm.wasmPaths=new URL('vendor/ort/',self.location).href}catch(e){missing=1}
 const MODELS={standard:{files:['silueta.onnx'],size:320,mean:[.485,.456,.406],std:[.229,.224,.225],byMax:true},
  high:{files:['isnet.part0','isnet.part1'],size:1024,mean:[.5,.5,.5],std:[1,1,1]}};
 async function load(name){const url='models/'+name;let c,r;try{c=await caches.open('wishwa-ai-v1');r=await c.match(url)}catch(e){}
@@ -22,6 +21,7 @@ async function samPick(pts,labels){const{dec,w,h,emb}=sam,n=pts.length;
  const edge=k=>{let c=0;for(let x=0;x<w;x++)c+=(m[k*w*h+x]>0)+(m[k*w*h+(h-1)*w+x]>0);for(let y=0;y<h;y++)c+=(m[k*w*h+y*w]>0)+(m[k*w*h+y*w+w-1]>0);return c/(2*(w+h))};
  const score=[...s].map((v,k)=>v-edge(k));let b=0;score.forEach((v,i)=>{if(v>score[b])b=i});const a=new Uint8ClampedArray(w*h*4);for(let i=0;i<w*h;i++)a[i*4+3]=m[b*w*h+i]>0?255:0;postMessage({mask:new ImageData(a,w,h)})}
 onmessage=async({data})=>{const{blob,quality}=data;try{
+ if(missing)throw new Error('The AI files are not on this site yet (vendor/ort). Check the Fetch AI files action on GitHub');
  if(data.samStart)return await samStart(data.samStart);if(data.pts)return await samPick(data.pts,data.labels);
  const M=MODELS[quality]||MODELS.standard,S=M.size,bytes=[];for(const f of M.files)bytes.push(await load(f));
  const session=await ort.InferenceSession.create(new Uint8Array(await new Blob(bytes).arrayBuffer()));bytes.length=0;

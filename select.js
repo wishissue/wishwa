@@ -4,14 +4,14 @@ const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;r
 async function open(o){
  const im=new Image();im.src=o.painted?o.src:o.orig||o.src;await im.decode();const W_=im.naturalWidth,H_=im.naturalHeight,mask=mk(W_,H_),mx=mask.getContext('2d',{willReadFrequently:true});
  if(o.orig&&!o.painted){const c=new Image();c.src=o.src;await c.decode();mx.drawImage(c,0,0,W_,H_)}
- let tool='auto',mode='add',size=Math.round(W_/20),tol=32,feather=0,preview=0,w,ready,pending,pts;const hist=[];
+ let tool='auto',mode='add',size=Math.round(W_/20),tol=32,feather=0,preview=0,w,ready,pending,pts;const hist=[],redo=[];
  const ui=document.createElement('div');ui.id='objsel';ui.style.cssText='position:fixed;inset:0;z-index:9999;background:var(--ws);color:var(--tx);display:flex;flex-wrap:wrap;gap:12px;padding:calc(12px + env(safe-area-inset-top,0px)) 12px 12px;overflow:auto';
  const btn=(k,v,t)=>`<button class="b" data-${k}="${v}">${t}</button>`,range=(k,t,v,a,b)=>`<label class="mu">${t} <input type="range" data-r="${k}" min="${a}" max="${b}" value="${v}"></label>`;
  ui.innerHTML=`<div style="flex:1 1 320px;display:flex;align-items:center;justify-content:center;min-height:240px"><canvas style="max-width:100%;max-height:85vh;touch-action:none;cursor:crosshair;background:repeating-conic-gradient(#555 0 25%,#777 0 50%) 0 0/16px 16px"></canvas></div>
  <aside style="flex:0 1 250px;display:flex;flex-direction:column;gap:8px"><b>Object Selection</b><p class="mu" data-s>Auto: click an object or drag a box around it.</p>
  ${[['auto','Auto'],['rect','Rectangle'],['lasso','Lasso'],['brush','Brush'],['wand','Colour wand']].map(a=>btn('t',...a)).join('')}<div class="seg">${btn('m','add','Add')}${btn('m','sub','Subtract')}</div>
  ${range('size','Brush size',size,2,Math.round(W_/4))}${range('tol','Wand tolerance',tol,1,120)}${range('feather','Feather',0,0,40)}
- <div class="seg">${btn('a','undo','Undo')}${btn('a','invert','Invert')}${btn('a','clear','Clear')}${btn('a','preview','Preview')}</div>
+ <div class="seg">${btn('a','undo','Undo')}${btn('a','redo','Redo')}${btn('a','invert','Invert')}${btn('a','clear','Clear')}${btn('a','preview','Preview')}</div>
  ${btn('a','refine','Refine edges')}${btn('a','keep','Keep selection')}${btn('a','delete','Delete selection')}${btn('a','paint','Paint in selection')}${btn('a','cancel','Cancel')}</aside>`;
  document.body.appendChild(ui);const cv=ui.querySelector('canvas'),x=cv.getContext('2d'),say=t=>ui.querySelector('[data-s]').textContent=t;cv.width=W_;cv.height=H_;
  const soft=()=>{const c=mk(W_,H_),g=c.getContext('2d');g.filter=`blur(${feather}px)`;g.drawImage(mask,0,0);return c};
@@ -19,7 +19,7 @@ async function open(o){
  function draw(){x.clearRect(0,0,W_,H_);if(preview)x.drawImage(cut(),0,0);else{x.drawImage(im,0,0);const t=mk(W_,H_),g=t.getContext('2d');g.drawImage(soft(),0,0);g.globalCompositeOperation='source-in';g.fillStyle='#1a73e8';g.fillRect(0,0,W_,H_);x.globalAlpha=.55;x.drawImage(t,0,0);x.globalAlpha=1}
   if(pts&&tool!='brush'){x.strokeStyle='#fff';x.lineWidth=Math.max(1,W_/400);x.beginPath();if(tool=='lasso')pts.forEach((p,i)=>x[i?'lineTo':'moveTo'](...p));else{const a=pts[0],b=pts[pts.length-1];x.rect(a[0],a[1],b[0]-a[0],b[1]-a[1])}x.stroke()}
   ui.querySelectorAll('[data-t],[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.t==tool||b.dataset.m==mode))}
- const snap=()=>{hist.push(mx.getImageData(0,0,W_,H_));if(hist.length>8)hist.shift()};
+ const snap=()=>{redo.length=0;hist.push(mx.getImageData(0,0,W_,H_));if(hist.length>8)hist.shift()};
  const put=fn=>{mx.save();mx.globalCompositeOperation=mode=='sub'?'destination-out':'source-over';mx.fillStyle=mx.strokeStyle='#000';fn();mx.restore()};
  function wand([sx,sy]){const t=mk(W_,H_),g=t.getContext('2d');g.drawImage(im,0,0);const d=g.getImageData(0,0,W_,H_).data,out=g.createImageData(W_,H_),seen=new Uint8Array(W_*H_),q=[(sy|0)*W_+(sx|0)],s=q[0]*4;
   seen[q[0]]=1;while(q.length){const i=q.pop();if(Math.max(Math.abs(d[i*4]-d[s]),Math.abs(d[i*4+1]-d[s+1]),Math.abs(d[i*4+2]-d[s+2]))>tol)continue;out.data[i*4+3]=255;
@@ -43,10 +43,11 @@ async function open(o){
  cv.onpointermove=e=>{if(!pts)return;const p=at(e);if(tool=='brush')stroke(pts[pts.length-1],p);pts.push(p);draw()};
  cv.onpointerup=()=>{if(!pts)return;const a=pts[0],b=pts[pts.length-1];if(tool=='rect'){snap();put(()=>mx.fillRect(a[0],a[1],b[0]-a[0],b[1]-a[1]))}if(tool=='lasso'){snap();put(()=>{mx.beginPath();pts.forEach(p=>mx.lineTo(...p));mx.fill()})}if(tool=='auto')auto(a,b);pts=null;draw()};
  const close=()=>{w&&w.terminate();ui.remove();window.selShare=null};
- ui.addEventListener('keydown',e=>e.stopPropagation());
+ overlayKeys(ui);
  ui.oninput=e=>{const k=e.target.dataset.r,v=+e.target.value;if(k=='size')size=v;if(k=='tol')tol=v;if(k=='feather'){feather=v;draw()}};
  ui.onclick=e=>{const d=e.target.closest('button')?.dataset;if(!d)return;if(d.t)tool=d.t;if(d.m)mode=d.m;const a=d.a;
-  if(a=='undo'&&hist.length)mx.putImageData(hist.pop(),0,0);
+  if(a=='undo'&&hist.length){redo.push(mx.getImageData(0,0,W_,H_));mx.putImageData(hist.pop(),0,0)}
+  if(a=='redo'&&redo.length){hist.push(mx.getImageData(0,0,W_,H_));mx.putImageData(redo.pop(),0,0)}
   if(a=='clear'){snap();mx.clearRect(0,0,W_,H_)}
   if(a=='invert'){snap();mx.save();mx.globalCompositeOperation='source-out';mx.fillRect(0,0,W_,H_);mx.restore()}
   if(a=='preview')preview^=1;if(a=='refine'){snap();refine()}if(a=='paint'){const s=soft(),any=mx.getImageData(0,0,W_,H_).data.some((v,i)=>i%4==3&&v);if(!any)return say('Select something first.');close();return paintImage2(o,s)}if(a=='cancel')return close();

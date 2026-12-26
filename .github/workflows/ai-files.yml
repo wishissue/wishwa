@@ -1,0 +1,22 @@
+name: Fetch AI files
+on: [push, workflow_dispatch]
+permissions:
+  contents: write
+  pages: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download, verify and commit if missing
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -f models/isnet.part1 ] && [ -f models/sam-decoder.onnx ] && [ -f vendor/ort/ort.wasm.min.js ]; then exit 0; fi
+          python3 tools/get-ai-files.py
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git add -f models vendor/ort
+          git commit -m "Add AI runtime and models"
+          git push
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" || echo "Pages rebuild not requested"

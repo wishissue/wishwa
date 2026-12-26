@@ -38,13 +38,13 @@ window.paintImage2=async(o,sel)=>{
  cv.onpointerup=cv.onpointercancel=()=>{layer=base=blurred=null};
  function pick(done){const f=document.createElement('input');f.type='file';f.accept='image/*';f.onchange=async()=>{try{const i=new Image();i.src=await shrink(f.files[0]);await i.decode();done(i)}catch(e){toast('Could not read that image')}};f.click()}
  function whole(mode){snap();const s=mk(W_,H_),g=s.getContext('2d');g.fillStyle=v.color;g.fillRect(0,0,W_,H_);if(sel){g.globalCompositeOperation='destination-in';g.drawImage(sel,0,0,W_,H_)}x.save();x.globalCompositeOperation=mode;x.globalAlpha=mode=='destination-out'?1:v.op/100;x.drawImage(s,0,0);x.restore()}
- ui.addEventListener('keydown',e=>e.stopPropagation());
+ overlayKeys(ui);
  ui.oninput=e=>{const k=e.target.dataset.r;if(!k)return;v[k]=e.target.type=='range'?+e.target.value:e.target.value;if(k=='tip'&&v.tip=='image')pick(i=>tipImg=i);if(k=='tool'&&v.tool=='texture')pick(i=>tex=i)};
  ui.onclick=e=>{const a=e.target.closest('button')?.dataset.a;if(!a)return;
   if(a=='undo'&&undo.length){redo.push(x.getImageData(0,0,W_,H_));x.putImageData(undo.pop(),0,0)}
   if(a=='redo'&&redo.length){undo.push(x.getImageData(0,0,W_,H_));x.putImageData(redo.pop(),0,0)}
   if(a=='fill')whole('source-over');if(a=='del')whole('destination-out');
-  if(a=='ok'&&dirty){o.orig=o.orig||o.src;o.src=cv.toDataURL('image/png');o.painted=1;push();all()}
+  if(a=='ok'&&dirty){o=S.o.find(q=>q.id===o.id)||o;o.orig=o.orig||o.src;o.src=cv.toDataURL('image/png');o.painted=1;push();all()}
   if(a=='ok'||a=='cancel')ui.remove()}};
 {const _rp=rp;rp=function(){_rp();const o=get();if(!o||o.t!='img'||!o.src)return;const b=document.createElement('button');b.className='b';b.dataset.paint=1;b.textContent='Paint';b.style.marginBottom='8px';b.onclick=()=>paintImage2(o).catch(e=>{console.warn(e);toast('Paint could not open')});$('#rp').prepend(b)}}
 })();
