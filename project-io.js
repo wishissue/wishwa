@@ -4,7 +4,7 @@ const TYPES=['text','img','rect','ellipse','poly','line','glass','solid','light'
 const NUM=['x','y','w','h','r','o','fs','fw','ls','lh','sw','cz','cx','cy','iw','ih','a','vg','fe','cv','gb','gt','rx','ry','sx','sy','sz','sh3','gs','li','soft','spread','rays','fl','fv','gid'];
 const FREE=['txt','name','nm','n','credit'];
 const safe=(v,k,d=0)=>{if(d>8)throw new Error('File is nested too deeply');
- if(typeof v=='string'){if(FREE.includes(k))return;if(k=='th'||k=='src'||k=='tex'||k=='logos'){if(/["<>\\]/.test(v))throw new Error('Unsafe image address');return}
+ if(typeof v=='string'){if(FREE.includes(k))return;if(k=='th'||k=='src'||k=='tex'||k=='orig'||k=='logos'){if(/["<>\\]/.test(v))throw new Error('Unsafe image address');return}
   if(k=='link'){if(v&&!/^(https?:\/\/[^"<>]*|#)$/i.test(v))throw new Error('Unsafe link');return}
   if(/[<>"`]/.test(v)||(k=='font'&&v.includes("'")))throw new Error('Unsafe value in "'+k+'"')}
  else if(v&&typeof v=='object')for(const i in v)safe(v[i],Array.isArray(v)?k:i,d+1)};

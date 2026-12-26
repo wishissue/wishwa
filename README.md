@@ -89,7 +89,7 @@ PNG, JPG, WebP, PDF (single page, image-based) or project JSON. Import a JSON fi
 
 Imports are validated first; a bad file leaves the open project unchanged. Text is drawn by the export renderer in the editor too. Tests: `python3 tests/test_core.py` (needs Playwright).
 
-Export **Project** saves a portable `.wishwa` file with images and the uploaded fonts it uses; open it with **Import**. Check a font's licence before sharing it. Text boxes are Auto height or Fixed size. ZIP support: fflate (MIT, `vendor/`).
+Export **Project** saves a portable `.wishwa` file with images and the uploaded fonts it uses; open it with **Import**. Check a font's licence before sharing it. Text boxes are Auto height or Fixed size. **Edit Texture** stacks images or built-in textures with blend modes and metallic, roughness and relief lighting (an artistic effect, not physically based). **Object Selection** (rectangle, lasso, brush, colour wand, and Auto using EfficientSAM, Apache-2.0) also repairs imperfect cutouts. **Paint** offers brush, glow, soft light, highlight, shadow, eraser, blur and texture tools, limited to the selection when opened from Object Selection. **Remove Background** runs on your device; High quality is opt-in under AI settings. If `models/` is missing, run `python3 tools/get-ai-files.py` once. Models come from rembg releases: silueta (reduced U-2-Net) and IS-Net (trained on DIS5K, whose terms restrict the data to non-commercial use). Runtime: onnxruntime-web (MIT). ZIP support: fflate (MIT, `vendor/`).
 
 ---
 

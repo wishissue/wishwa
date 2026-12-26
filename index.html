@@ -16,7 +16,7 @@
   }).then(function(markup){
     document.body.insertAdjacentHTML('afterbegin',markup);
     /* load the parts in order: editor logic, then the render engine, then the 3D solids */
-    var files=['vendor/fflate.js','project-io.js','project-file.js','java.js','fx.js','solid3d.js'];
+    var files=['vendor/fflate.js','project-io.js','project-file.js','java.js','fx.js','solid3d.js','material.js','ai-remove.js','select.js','paint.js'];
     (function next(i){
       if(i>=files.length){ if(window.all) window.all(); return; }
       var s=document.createElement('script');

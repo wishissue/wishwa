@@ -5,7 +5,7 @@ const fontTx=async(mode,fn)=>{const d=await DB();return new Promise((ok,no)=>{co
 const url=(u8,type)=>new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(new Blob([u8],{type}))});
 window.packProject=async()=>{
  const files={},seen=new Map(),assets={},jobs=[];
- const project=JSON.parse(JSON.stringify({...S,W,H},(k,v)=>{if((k=='src'||k=='tex')&&typeof v=='string'&&v.startsWith('data:')){let n=seen.get(v);if(!n){n='assets/'+seen.size;seen.set(v,n);jobs.push(fetch(v).then(r=>r.blob()).then(async b=>{assets[n]=b.type;files[n]=[new Uint8Array(await b.arrayBuffer()),{level:0}]}))}return'asset:'+n}return v}));
+ const project=JSON.parse(JSON.stringify({...S,W,H},(k,v)=>{if((k=='src'||k=='tex'||k=='orig')&&typeof v=='string'&&v.startsWith('data:')){let n=seen.get(v);if(!n){n='assets/'+seen.size;seen.set(v,n);jobs.push(fetch(v).then(r=>r.blob()).then(async b=>{assets[n]=b.type;files[n]=[new Uint8Array(await b.arrayBuffer()),{level:0}]}))}return'asset:'+n}return v}));
  await Promise.all(jobs);
  const used=new Set(S.o.filter(o=>o.t=='text').map(o=>o.font)),fonts=[];
  let rows=[];try{rows=await fontTx('readonly',s=>s.getAll())}catch(e){}
@@ -19,7 +19,7 @@ window.unpackProject=async file=>{
  const read=n=>{if(!z[n])throw new Error('Project file is incomplete');return JSON.parse(fflate.strFromU8(z[n]))};
  const m=read('manifest.json');if(m.format!='wishwa'||m.version!==1)throw new Error('Unsupported project version');
  const urls={};for(const[n,type]of Object.entries(m.assets||{})){if(!z[n])throw new Error('Project file is missing an image');urls['asset:'+n]=await url(z[n],type)}
- const j=JSON.parse(fflate.strFromU8(z['project.json']||new Uint8Array()),(k,v)=>(k=='src'||k=='tex')&&typeof v=='string'&&v.startsWith('asset:')?urls[v]??'"missing':v);
+ const j=JSON.parse(fflate.strFromU8(z['project.json']||new Uint8Array()),(k,v)=>(k=='src'||k=='tex'||k=='orig')&&typeof v=='string'&&v.startsWith('asset:')?urls[v]??'"missing':v);
  const named=f=>f&&typeof f.n=='string'&&safeData({font:f.n});
  /* called only after the project has passed validation */
  const addFonts=async()=>{

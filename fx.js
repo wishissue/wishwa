@@ -201,7 +201,7 @@ window.fitFont=o=>{let lo=8,hi=o.fs;while(lo<hi){const m=Math.ceil((lo+hi)/2);if
 const LC=new Map();
 const srcIds=new Map();let srcN=0;const sid=s=>{if(!s)return 0;let v=srcIds.get(s);if(!v){v=++srcN;srcIds.set(s,v)}return v};
 const KEYS=['t','w','h','fill','c2','g','a','stops','rad','rc','cp','stroke','sw','txt','fs','fw','font','ls','lh','al','it','cv','cz','cx','cy','fit','vg','fe','duo','fl','fv','gl','gb','gt','gc','k3','rx','ry','sh3','gs','sx','sy','sz','fx','fxc','fxi','fxs','fixed'];
-function keyOf(o){const f=o.f||{};return JSON.stringify([KEYS.map(k=>o[k]),sid(o.src),sid(o.tex),o.id,f.bl||0,window.SOLID?SOLID.ver:0,o.t=='text'&&document.fonts&&document.fonts.check(`${o.fw||700} 20px '${o.font||'Inter'}'`)?1:0])}
+function keyOf(o){const f=o.f||{};return JSON.stringify([KEYS.map(k=>o[k]),o.mat&&[JSON.stringify(o.mat,(k,v)=>k=='src'?sid(v):v),o.mat.map=='canvas'&&[o.x,o.y,W,H]],sid(o.src),sid(o.tex),o.id,f.bl||0,window.SOLID?SOLID.ver:0,o.t=='text'&&document.fonts&&document.fonts.check(`${o.fw||700} 20px '${o.font||'Inter'}'`)?1:0])}
 
 function buildLayer(o,im){
  fixO(o);
@@ -215,6 +215,7 @@ function buildLayer(o,im){
  else if(o.t=='img'){if(im)paintImage(B,P,o,w,h,im);else{x.save();x.translate(P,P);x.fillStyle='rgba(255,255,255,.05)';x.fillRect(0,0,w,h);x.restore()}}
  else if(o.t=='solid'){const s=window.SOLID&&SOLID.render(o,Math.ceil(w),Math.ceil(h));if(s)x.drawImage(s,P,P,w,h)}
  else{x.save();x.translate(P,P);if(o.gl)paintGlass(x,o,w,h);else paintShape(x,o,w,h);x.restore()}
+ if(o.mat&&window.matApply)matApply(B,o,w,h,P);
  /* pipeline: surface -> behind -> object -> light */
  const par=e=>({c:e.c,i:e.i,w,h,P,o});
  let obj=B;
@@ -240,7 +241,7 @@ async function layerAsync(o){
 window.renderLayer=layerSync;window.renderLayerAsync=layerAsync;window.buildLayerFor=buildLayer;
 
 /* which layers go through the shared painter (everything else is plain, identical CSS) */
-const needsLayer=o=>o&&o.t!='light'&&(o.t=='text'||o.t=='solid'||o.gl||o.duo||stackOf(o).length>0);
+const needsLayer=o=>o&&o.t!='light'&&(o.t=='text'||o.mat||o.t=='solid'||o.gl||o.duo||stackOf(o).length>0);
 window.needsLayer=needsLayer;
 
 /* ---------- frosted glass: backdrop blur (editor: CSS, export: pixel blur of what is underneath) ---------- */
@@ -324,5 +325,6 @@ window.fxThumb=function(list,box){
  a.insertAdjacentHTML('afterend',`<div class="seg"><button class="b ${o.fixed?'':'on'}" data-box="0">Auto height</button><button class="b ${o.fixed?'on':''}" data-box="1">Fixed size</button></div>`+(cut?'<p class="mu">Text is cropped.</p><button class="b" data-fit style="margin-bottom:8px">Fit text</button>':''));
  p.querySelectorAll('[data-box]').forEach(b=>b.onclick=()=>{o.fixed=+b.dataset.box;if(!o.fixed)fitText(o,true);push();all()});
  const f=p.querySelector('[data-fit]');if(f)f.onclick=()=>{fitFont(o);push();all()}}}
+window.fxFlush=()=>LC.clear();
 window.__fxReady=1;
 })();

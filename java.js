@@ -197,7 +197,8 @@ $('#rail').onclick=e=>{const b=e.target.closest('[data-tab]');if(b)setTab(b.data
 /* actions */
 $('#undo').onclick=()=>undo();$('#redo').onclick=()=>redo();$('#kbtn').onclick=()=>openKP();
 $('#zi').onclick=()=>setZ(zoom+.1);$('#zo').onclick=()=>setZ(zoom-.1);$('#zf').onclick=fit;$('#zl').onclick=()=>setZ(1);$('#sn').onclick=()=>{snap=!snap;$('#sn').classList.toggle('on',snap)};$('#sn').classList.add('on');
-function readF(f){shrink(f).then(u=>{UP.unshift(u);UP.length=Math.min(UP.length,12);addImg(u)}).catch(()=>toast('Could not read image'))}
+async function keepFull(b){const u=await rd(b);if(/svg/.test(b.type))return u;const i=new Image();i.src=u;await i.decode();const w=i.naturalWidth,h=i.naturalHeight,k=Math.min(1,4096/Math.max(w,h),Math.sqrt(12.6e6/(w*h)));return k==1?u:shrinkURL(u,Math.floor(Math.max(w,h)*k),/png|webp|gif/.test(b.type)?'image/png':'image/jpeg')}
+function readF(f){keepFull(f).then(u=>{UP.unshift(u);UP.length=Math.min(UP.length,12);addImg(u)}).catch(()=>toast('Could not read image'))}
 $('#fi').onchange=e=>{[...e.target.files].forEach(readF);e.target.value=''};
 $('#ws').ondragover=e=>e.preventDefault();$('#ws').ondrop=e=>{e.preventDefault();[...e.dataTransfer.files].filter(f=>f.type.startsWith('image/')).forEach(readF)};
 $('#impj').onclick=()=>$('#fj').click();$('#fj').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let p,extra;
@@ -375,7 +376,7 @@ document.body.insertAdjacentHTML('beforeend','<div id="dlg"><div class="glass"><
 function ask(t,d){return new Promise(res=>{const D=$('#dlg'),v=$('#dv');$('#dt').textContent=t;v.value=d;D.style.display='flex';v.focus();v.select();const end=r=>{D.style.display='none';$('#dk').onclick=$('#dn').onclick=v.onkeydown=null;res(r)};$('#dk').onclick=()=>end(v.value.trim()||null);$('#dn').onclick=()=>end(null);v.onkeydown=e=>{if(e.key=='Enter')end(v.value.trim()||null);else if(e.key=='Escape')end(null)}})}
 /* history without duplicating image data */
 const IMG={},IMR=new Map();let imgN=0;
-const hsv=()=>JSON.stringify(Object.assign({},S,{W,H}),(k,v)=>{if(k=='src'&&typeof v=='string'&&v.length>300&&v.startsWith('data:')){let r=IMR.get(v);if(!r){r='@img:'+(++imgN);IMR.set(v,r);IMG[r]=v}return r}return v});
+const hsv=()=>JSON.stringify(Object.assign({},S,{W,H}),(k,v)=>{if((k=='src'||k=='orig')&&typeof v=='string'&&v.length>300&&v.startsWith('data:')){let r=IMR.get(v);if(!r){r='@img:'+(++imgN);IMR.set(v,r);IMG[r]=v}return r}return v});
 const hpar=t=>JSON.parse(t,(k,v)=>typeof v=='string'&&v.startsWith('@img:')?IMG[v]:v);
 /* menus */
 function menuAt(x,y,items){const m=$('#cm');m.innerHTML=items.map((a,i)=>`<button class="b" data-mi="${i}">${ic(a[0])}${a[1]}</button>`).join('');m.style.display='block';ICN();const mw=m.offsetWidth,mh=m.offsetHeight;m.style.left=Math.max(4,Math.min(x,innerWidth-mw-4))+'px';m.style.top=Math.max(4,Math.min(y,innerHeight-mh-4))+'px';m.querySelectorAll('button').forEach(b=>b.onclick=ev=>{ev.stopPropagation();const it=items[+b.dataset.mi];m.style.display='none';it[2]();if(!it[3]){push();all()}})}
