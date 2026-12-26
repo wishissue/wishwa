@@ -185,21 +185,33 @@ function paintImage(B,P,o,w,h,im){
  if(o.fe){y.save();y.globalCompositeOperation='destination-in';y.translate(w/2,h/2);y.scale(1,h/w);const r=w/2,gg=y.createRadialGradient(0,0,r*(1-o.fe),0,0,r);gg.addColorStop(0,'#000');gg.addColorStop(1,'rgba(0,0,0,0)');y.fillStyle=gg;y.fillRect(-w/2,-w/2,w,w);y.restore()}
  x.drawImage(t,0,0);x.restore()}
 
+/* how far the letters reach outside the text box, so nothing gets cut */
+const MX=mk(1,1).getContext('2d');
+function inkPad(o,w,h){const fs=o.fs||60,al=o.al||'left';let p=0;
+ if(o.cv){arc({...o,fs,txt:String(o.txt||''),fw:o.fw||700,font:o.font||'Inter',ls:o.ls||0,w,h}).forEach(q=>{p=Math.max(p,fs-q.x,q.x+fs-w,fs-q.y,q.y+fs-h)})}
+ else{MX.font=`${o.it?'italic ':''}${o.fw||700} ${fs}px '${o.font||'Inter'}'`;MX.textAlign=al;MX.textBaseline='alphabetic';try{MX.letterSpacing=(o.ls||0)+'px'}catch(e){}
+  const mm=MX.measureText('Hg'),bo=(mm.fontBoundingBoxAscent-mm.fontBoundingBoxDescent)/2||fs*.35,ls=wrapT(MX,String(o.txt||''),w),lh=fs*(o.lh||1.1),y0=h/2-(ls.length-1)*lh/2+bo,px=al=='left'?0:al=='right'?w:w/2;
+  ls.forEach((l,i)=>{const m=MX.measureText(l),y=y0+i*lh;p=Math.max(p,m.actualBoundingBoxLeft-px,px+m.actualBoundingBoxRight-w,m.actualBoundingBoxAscent-y,y+m.actualBoundingBoxDescent-h)})}
+ return Math.ceil(p+(o.sw||0))+2}
+
+window.textOverflows=o=>!o.cv&&inkPad(o,o.w,o.h)-(o.sw||0)-2>1;
+window.fitFont=o=>{let lo=8,hi=o.fs;while(lo<hi){const m=Math.ceil((lo+hi)/2);if(textOverflows({...o,fs:m}))hi=m-1;else lo=m}o.fs=lo};
+
 /* ---------- build one layer ---------- */
 const LC=new Map();
 const srcIds=new Map();let srcN=0;const sid=s=>{if(!s)return 0;let v=srcIds.get(s);if(!v){v=++srcN;srcIds.set(s,v)}return v};
-const KEYS=['t','w','h','fill','c2','g','a','stops','rad','rc','cp','stroke','sw','txt','fs','fw','font','ls','lh','al','it','cv','cz','cx','cy','fit','vg','fe','duo','fl','fv','gl','gb','gt','gc','k3','rx','ry','sh3','gs','sx','sy','sz','fx','fxc','fxi','fxs'];
-function keyOf(o){const f=o.f||{};return JSON.stringify([KEYS.map(k=>o[k]),sid(o.src),sid(o.tex),o.id,f.bl||0,window.SOLID?SOLID.ver:0,o.t=='text'&&document.fonts&&document.fonts.check(`${o.fw} 20px '${o.font}'`)?1:0])}
+const KEYS=['t','w','h','fill','c2','g','a','stops','rad','rc','cp','stroke','sw','txt','fs','fw','font','ls','lh','al','it','cv','cz','cx','cy','fit','vg','fe','duo','fl','fv','gl','gb','gt','gc','k3','rx','ry','sh3','gs','sx','sy','sz','fx','fxc','fxi','fxs','fixed'];
+function keyOf(o){const f=o.f||{};return JSON.stringify([KEYS.map(k=>o[k]),sid(o.src),sid(o.tex),o.id,f.bl||0,window.SOLID?SOLID.ver:0,o.t=='text'&&document.fonts&&document.fonts.check(`${o.fw||700} 20px '${o.font||'Inter'}'`)?1:0])}
 
 function buildLayer(o,im){
  fixO(o);
  const st=stackOf(o),w=Math.max(1,o.w),h=Math.max(1,BHH(o));
  let P=4;st.forEach(e=>{P=Math.max(P,Math.ceil(FXD[e.k].need(e.i,w,h)))});if(o.f&&o.f.bl)P=Math.max(P,Math.ceil(o.f.bl*3));
- P=Math.min(P,360)|0;
+ P=Math.min(P,360)|0;if(o.t=='text')P+=inkPad(o,w,h);
  const refl=st.find(e=>e.k=='reflect'),extraB=refl?Math.round(h*.7*Math.min(1.6,refl.i))+24:0;
  const CW=Math.ceil(w)+2*P,CH=Math.ceil(h)+2*P+extraB;
  const B=mk(CW,CH),x=ctx2(B);
- if(o.t=='text'){x.save();x.translate(P,P);paintText(x,o,w,h);x.restore()}
+ if(o.t=='text'){x.save();x.translate(P,P);if(o.fixed&&!o.cv){x.beginPath();x.rect(0,0,w,h);x.clip()}paintText(x,o,w,h);x.restore()}
  else if(o.t=='img'){if(im)paintImage(B,P,o,w,h,im);else{x.save();x.translate(P,P);x.fillStyle='rgba(255,255,255,.05)';x.fillRect(0,0,w,h);x.restore()}}
  else if(o.t=='solid'){const s=window.SOLID&&SOLID.render(o,Math.ceil(w),Math.ceil(h));if(s)x.drawImage(s,P,P,w,h)}
  else{x.save();x.translate(P,P);if(o.gl)paintGlass(x,o,w,h);else paintShape(x,o,w,h);x.restore()}
@@ -219,7 +231,7 @@ function layerSync(o,onload){
  const ck=keyOf(o);let L=LC.get(ck);if(L)return L;
  const im=o.t=='img'?imgSync(o.src,onload):null;
  if(o.t=='img'&&!im)return null;
- L=buildLayer(o,im);LC.set(ck,L);if(LC.size>48)LC.delete(LC.keys().next().value);return L}
+ L=buildLayer(o,im);LC.set(ck,L);if(LC.size>96)LC.delete(LC.keys().next().value);return L}
 async function layerAsync(o){
  if(o.t=='img')await imgAsync(o.src);
  if(o.t=='solid'&&window.SOLID)await SOLID.ready(o);
@@ -228,7 +240,7 @@ async function layerAsync(o){
 window.renderLayer=layerSync;window.renderLayerAsync=layerAsync;window.buildLayerFor=buildLayer;
 
 /* which layers go through the shared painter (everything else is plain, identical CSS) */
-const needsLayer=o=>o&&o.t!='light'&&(o.t=='solid'||o.gl||o.duo||stackOf(o).length>0);
+const needsLayer=o=>o&&o.t!='light'&&(o.t=='text'||o.t=='solid'||o.gl||o.duo||stackOf(o).length>0);
 window.needsLayer=needsLayer;
 
 /* ---------- frosted glass: backdrop blur (editor: CSS, export: pixel blur of what is underneath) ---------- */
@@ -271,6 +283,8 @@ function install(e,o){
   else if(o.t=='ellipse')b.style.borderRadius='50%';else b.style.borderRadius=o.rc?o.rc.map(v=>v+'px').join(' '):(o.rad||0)+'px';e.appendChild(b)}
  const c=document.createElement('canvas');c.width=L.cv.width;c.height=L.cv.height;c.className='fxl';c.style.cssText=`position:absolute;left:${-L.P}px;top:${-L.P}px;width:${c.width}px;height:${c.height}px;pointer-events:none;max-width:none`;
  ctx2(c).drawImage(L.cv,0,0);e.appendChild(c);
+ /* editor-only warning, never exported */
+ if(o.t=='text'&&o.fixed&&textOverflows(o)){e.style.outline='3px dashed #ffb300';e.title='Text is cropped'}
  /* only the visible shape is clickable, so transparent corners never steal clicks */
  const hit=document.createElement('div');hit.style.cssText='position:absolute;inset:0;pointer-events:auto;cursor:inherit';
  if(o.t=='ellipse')hit.style.borderRadius='50%';else if(o.t=='poly'&&o.cp)hit.style.clipPath=o.cp;
@@ -306,5 +320,9 @@ window.fxThumb=function(list,box){
  const bind=(sel,k,num)=>p.querySelectorAll(sel).forEach(i=>{i.oninput=()=>{o[k]=num?+i.value:i.value;if(i.nextElementSibling&&num)i.nextElementSibling.textContent=i.value;RF(render)};i.onchange=()=>push()});
  bind('[data-gb]','gb',1);bind('[data-gt]','gt',1);bind('[data-gc]','gc',0)}}
 
+{const _rp=rp;rp=function(){_rp();const o=get(),p=$('#rp'),a=o&&o.t=='text'&&!o.cv&&p.querySelector('textarea[data-p=txt]');if(!a)return;const cut=o.fixed&&textOverflows(o);
+ a.insertAdjacentHTML('afterend',`<div class="seg"><button class="b ${o.fixed?'':'on'}" data-box="0">Auto height</button><button class="b ${o.fixed?'on':''}" data-box="1">Fixed size</button></div>`+(cut?'<p class="mu">Text is cropped.</p><button class="b" data-fit style="margin-bottom:8px">Fit text</button>':''));
+ p.querySelectorAll('[data-box]').forEach(b=>b.onclick=()=>{o.fixed=+b.dataset.box;if(!o.fixed)fitText(o,true);push();all()});
+ const f=p.querySelector('[data-fit]');if(f)f.onclick=()=>{fitFont(o);push();all()}}}
 window.__fxReady=1;
 })();

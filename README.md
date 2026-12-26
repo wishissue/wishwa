@@ -87,6 +87,10 @@ I wanted a Canva-style tool that is free, quick to open and easy to bend to my o
 
 PNG, JPG, WebP, PDF (single page, image-based) or project JSON. Import a JSON file to continue a project.
 
+Imports are validated first; a bad file leaves the open project unchanged. Text is drawn by the export renderer in the editor too. Tests: `python3 tests/test_core.py` (needs Playwright).
+
+Export **Project** saves a portable `.wishwa` file with images and the uploaded fonts it uses; open it with **Import**. Check a font's licence before sharing it. Text boxes are Auto height or Fixed size. ZIP support: fflate (MIT, `vendor/`).
+
 ---
 
 ## Project structure
